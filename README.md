@@ -44,9 +44,9 @@ protected by Firestore rules.
 
 - [Android evaluation build and verification](docs/android_evaluation.md).
 
-- [Arranque para colaboradores con las mismas versiones de producción](docs/colaboradores.md).
+- [Contributor setup with the same versions used in production](docs/colaboradores.md).
 
-- [Mejoras de experiencia, notificaciones y cierre por conformidad](docs/experience_update.md).
+- [User experience improvements, notifications, and closure approvals](docs/experience_update.md).
 
 - [Public release preparation and deployment status](docs/despliegue.md).
 - [User manual](docs/user_manual.md).
