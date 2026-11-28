@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/widgets/page_heading.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../auth/controllers/session_controller.dart';
-import '../../users/models/user_role.dart';
 import '../controllers/category_management_controller.dart';
 import '../repositories/category_repository.dart';
 
@@ -17,7 +16,7 @@ class CategoryManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final profile = session.profile;
-    if (profile == null || profile.role != UserRole.administrator) {
+    if (profile == null || !profile.role.isAdministrative) {
       return const SizedBox.shrink();
     }
     return ChangeNotifierProvider(

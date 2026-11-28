@@ -770,6 +770,14 @@ void main() {
       CampusDestination.users,
       CampusDestination.profile,
     ],
+    UserRole.superAdministrator: [
+      CampusDestination.overview,
+      CampusDestination.management,
+      CampusDestination.dashboard,
+      CampusDestination.categories,
+      CampusDestination.users,
+      CampusDestination.profile,
+    ],
   };
 
   for (final entry in visibleByRole.entries) {

@@ -5,7 +5,6 @@ import '../../../core/widgets/page_heading.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../auth/controllers/session_controller.dart';
 import '../../catalogs/repositories/category_repository.dart';
-import '../../users/models/user_role.dart';
 import '../controllers/incident_dashboard_controller.dart';
 import '../models/incident_indicators.dart';
 import '../models/incident.dart';
@@ -21,7 +20,7 @@ class IncidentDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final profile = session.profile;
-    if (profile == null || profile.role != UserRole.administrator) {
+    if (profile == null || !profile.role.isAdministrative) {
       return const SizedBox.shrink();
     }
     return ChangeNotifierProvider(

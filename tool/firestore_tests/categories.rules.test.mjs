@@ -243,6 +243,8 @@ test('Only superadministrators can appoint and remove administrators', async () 
   await assertSucceeds(getDocs(collection(superAdmin, 'users')));
   await assertSucceeds(updateDoc(doc(superAdmin, 'categories/lighting'), { isActive: false }));
   await assertSucceeds(setRole(admin, 'reporter-1', 'technician'));
+  await assertFails(setRole(admin, 'administrator-1', 'superAdministrator'));
+  await assertFails(setRole(admin, 'administrator-1', 'technician'));
   await assertFails(setRole(admin, 'reporter-1', 'administrator'));
   await assertFails(setRole(admin, 'reporter-1', 'superAdministrator'));
   await assertFails(setRole(admin, 'superAdministrator-1', 'reporter'));

@@ -11,7 +11,7 @@ import '../repositories/user_repository.dart';
 
 /// Owns the administrative user query for the lifetime of this screen.
 ///
-/// CampusShell mounts this screen only for an administrator. Leaving the screen,
+/// CampusShell mounts this screen only for administrative accounts. Leaving the screen,
 /// losing that role or changing accounts disposes its controller and observation.
 class UserManagementScreen extends StatelessWidget {
   final String currentUserId;
@@ -25,6 +25,7 @@ class UserManagementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!currentRole.isAdministrative) return const SizedBox.shrink();
     return ChangeNotifierProvider<UserManagementController>(
       key: ValueKey('$currentUserId:${currentRole.name}'),
       create: (context) => UserManagementController(
@@ -32,7 +33,10 @@ class UserManagementScreen extends StatelessWidget {
         currentUserId: currentUserId,
         currentRole: currentRole,
       ),
-      child: _UserManagementView(currentUserId: currentUserId),
+      child: _UserManagementView(
+        currentUserId: currentUserId,
+        currentRole: currentRole,
+      ),
     );
   }
 }
@@ -41,7 +45,12 @@ class UserManagementScreen extends StatelessWidget {
 class _UserManagementView extends StatefulWidget {
   final String currentUserId;
 
-  const _UserManagementView({required this.currentUserId});
+  final UserRole currentRole;
+
+  const _UserManagementView({
+    required this.currentUserId,
+    required this.currentRole,
+  });
 
   @override
   State<_UserManagementView> createState() => _UserManagementViewState();
@@ -97,9 +106,15 @@ class _UserManagementViewState extends State<_UserManagementView> {
               'Consultá las cuentas registradas y administrá sus roles.',
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Elegí un rol para guardar el cambio. Tu cuenta conserva el rol '
-          'de administrador.',
+        Text(
+          'Tu rol: ${widget.currentRole.label}',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          widget.currentRole == UserRole.superAdministrator
+              ? 'Podés nombrar o quitar administradores y gestionar las cuentas de reportantes y técnicos.'
+              : 'Podés cambiar cuentas entre reportante y técnico. Los cambios de rol de administrador corresponden a un superadministrador.',
         ),
         const SizedBox(height: 24),
         if (controller.isSaving) ...[
@@ -175,6 +190,14 @@ class _UserManagementViewState extends State<_UserManagementView> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
+        if (!controller.users.any(
+          (profile) => profile.role == UserRole.superAdministrator,
+        )) ...[
+          const Text(
+            'Todavía no hay una cuenta designada como superadministrador.',
+          ),
+          const SizedBox(height: 8),
+        ],
         for (final profile in controller.users) ...[
           const Divider(height: 24),
           _UserRoleRow(
@@ -182,6 +205,9 @@ class _UserManagementViewState extends State<_UserManagementView> {
             profile: profile,
             isCurrentUser: profile.id == widget.currentUserId,
             isSaving: controller.isSaving,
+            editableRoles: controller.canEditRole(profile)
+                ? controller.assignableRoles
+                : const [],
             onRoleSelected: (role) => _updateRole(profile, role),
             onAvailabilityChanged: (active) =>
                 _updateAvailability(profile, active),
@@ -197,6 +223,7 @@ class _UserRoleRow extends StatelessWidget {
   final UserProfile profile;
   final bool isCurrentUser;
   final bool isSaving;
+  final Iterable<UserRole> editableRoles;
   final ValueChanged<UserRole?> onRoleSelected;
   final ValueChanged<bool> onAvailabilityChanged;
 
@@ -205,17 +232,13 @@ class _UserRoleRow extends StatelessWidget {
     required this.profile,
     required this.isCurrentUser,
     required this.isSaving,
+    required this.editableRoles,
     required this.onRoleSelected,
     required this.onAvailabilityChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    ValueChanged<UserRole?>? selectRole;
-    if (!isCurrentUser && !isSaving) {
-      selectRole = onRoleSelected;
-    }
-
     final identity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -249,39 +272,54 @@ class _UserRoleRow extends StatelessWidget {
         ],
       ],
     );
-    final roleSelector = InputDecorator(
-      decoration: InputDecoration(
-        labelText: 'Rol',
-        enabled: selectRole != null,
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<UserRole>(
-          key: ValueKey('user-role-${profile.id}'),
-          value: profile.role,
-          isExpanded: true,
-          isDense: true,
-          onChanged: selectRole,
-          items: [
-            for (final role in UserRole.values)
-              DropdownMenuItem(value: role, child: Text(role.label)),
-          ],
-        ),
-      ),
-    );
+    final roleControl = editableRoles.isEmpty
+        ? InputDecorator(
+            decoration: const InputDecoration(labelText: 'Rol protegido'),
+            child: Row(
+              key: ValueKey('user-role-protected-${profile.id}'),
+              children: [
+                Icon(
+                  profile.role == UserRole.superAdministrator
+                      ? Icons.admin_panel_settings_outlined
+                      : Icons.lock_outline,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(profile.role.label)),
+              ],
+            ),
+          )
+        : InputDecorator(
+            decoration: InputDecoration(labelText: 'Rol', enabled: !isSaving),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<UserRole>(
+                key: ValueKey('user-role-${profile.id}'),
+                value: profile.role,
+                isExpanded: true,
+                isDense: true,
+                onChanged: isSaving ? null : onRoleSelected,
+                items: [
+                  for (final role in editableRoles)
+                    DropdownMenuItem(value: role, child: Text(role.label)),
+                ],
+              ),
+            ),
+          );
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 600) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [identity, const SizedBox(height: 16), roleSelector],
+            children: [identity, const SizedBox(height: 16), roleControl],
           );
         }
         return Row(
           children: [
             Expanded(child: identity),
             const SizedBox(width: 24),
-            SizedBox(width: 220, child: roleSelector),
+            SizedBox(width: 220, child: roleControl),
           ],
         );
       },

@@ -12,6 +12,66 @@ import 'support/test_repositories.dart';
 import 'support/report_repositories.dart';
 
 void main() {
+  testWidgets(
+    'Administrator sees protected administrators and only assignable roles',
+    (tester) async {
+      final app = await _mount(tester);
+      await _tap(tester, 'nav-users');
+      expect(
+        find.text(
+          'Todavía no hay una cuenta designada como superadministrador.',
+        ),
+        findsOneWidget,
+      );
+
+      app.users.put(_privilegedUser('root-user', UserRole.superAdministrator));
+      app.users.put(_privilegedUser('peer-user', UserRole.administrator));
+      await tester.pumpAndSettle();
+      final root = find.byKey(const ValueKey('user-role-protected-root-user'));
+      expect(
+        find.descendant(of: root, matching: find.text('Superadministrador')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('user-role-root-user')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('user-role-protected-peer-user')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('user-role-protected-current-user')),
+        findsOneWidget,
+      );
+      expect(_selector(tester, 'other-user').items!.map((item) => item.value), [
+        UserRole.reporter,
+        UserRole.technician,
+      ]);
+      expect(app.users.roleUpdateCalls, 0);
+    },
+  );
+
+  testWidgets('Superadministrator can appoint and remove an administrator', (
+    tester,
+  ) async {
+    final app = await _mount(tester, role: UserRole.superAdministrator);
+    await _tap(tester, 'nav-users');
+    expect(find.text('Tu rol: Superadministrador'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('user-role-protected-current-user')),
+      findsOneWidget,
+    );
+    expect(_selector(tester, 'other-user').items!.map((item) => item.value), [
+      UserRole.reporter,
+      UserRole.technician,
+      UserRole.administrator,
+    ]);
+    await _selectRole(tester, UserRole.administrator);
+    expect(app.users.profiles['other-user']!.role, UserRole.administrator);
+    await _selectRole(tester, UserRole.reporter);
+    expect(app.users.profiles['other-user']!.role, UserRole.reporter);
+    expect(app.users.roleUpdateCalls, 2);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Administrator can deactivate and reactivate a technician', (
     tester,
   ) async {
@@ -63,7 +123,10 @@ void main() {
         .where((text) => text == 'Alex de prueba' || text == 'Daniel de prueba')
         .toList();
     expect(names, ['Alex de prueba', 'Daniel de prueba']);
-    expect(_selector(tester, 'current-user').onChanged, isNull);
+    expect(
+      find.byKey(const ValueKey('user-role-protected-current-user')),
+      findsOneWidget,
+    );
     expect(find.text('Tu cuenta'), findsOneWidget);
 
     await _selectRole(tester, UserRole.technician);
@@ -90,7 +153,10 @@ void main() {
     await _selectRole(tester, UserRole.technician, settleWrite: false);
     expect(find.byKey(const ValueKey('users-saving')), findsOneWidget);
     expect(_selector(tester, 'other-user').onChanged, isNull);
-    expect(_selector(tester, 'current-user').onChanged, isNull);
+    expect(
+      find.byKey(const ValueKey('user-role-protected-current-user')),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('user-role-other-user')));
     await tester.pump();
     expect(app.users.roleUpdateCalls, 1);
@@ -333,6 +399,9 @@ UserProfile _otherUser({String fullName = 'Daniel de prueba'}) {
     role: UserRole.reporter,
   );
 }
+
+UserProfile _privilegedUser(String id, UserRole role) =>
+    UserProfile(id: id, fullName: id, email: '$id@campusfix.test', role: role);
 
 class _TestApp {
   final TestAuthRepository auth;

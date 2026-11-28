@@ -142,9 +142,9 @@ los cambios recibidos por la escucha; no mantiene una segunda copia editable.
 
 - Elegir un rol diferente inicia su guardado; una selección idéntica no escribe.
 - Todos los selectores se deshabilitan durante una escritura para evitar duplicados.
-- El selector de la cuenta actual y el de cada superadministrador están
-  deshabilitados. Cada selector editable muestra únicamente los roles que puede
-  asignar la cuenta actual.
+- El rol propio y el de cada superadministrador aparecen como protegidos. Para
+  un administrador, también se muestran como protegidos los roles de sus pares.
+  Cada selector editable ofrece los roles que puede asignar la cuenta actual.
 - Los errores de consulta y escritura se muestran por separado. Un error de
   consulta retira la lista y ofrece Reintentar; un snapshot posterior no borra
   un error de escritura. Otra selección permite reintentar el guardado.
