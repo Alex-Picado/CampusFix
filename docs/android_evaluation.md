@@ -1,5 +1,54 @@
 # CampusFix Android evaluation
 
+## Download and install
+
+[Download CampusFix 1.1.1 for Android](https://github.com/Alex-Picado/CampusFix/releases/download/android-v1.1.1/CampusFix-1.1.1-release.apk)
+
+| Build information | Value |
+| --- | --- |
+| Version | 1.1.1 (build 2) |
+| Source commit | [`b98e3be`](https://github.com/Alex-Picado/CampusFix/commit/b98e3be818146c65ffe359f0bf6d63fb4e590c6f) |
+| Android | 7.0 or later (API 24+) |
+| Package | `cr.ac.ucr.campusfix` |
+| SHA-256 | `34a8c67bcad570c302a8f59cf139dce59b3608e93bdb468e44cdbe4c8a755d8d` |
+
+1. Open the download link on the Android phone. Open the downloaded file from
+   **Downloads**.
+2. If Android asks to allow installs from your browser or file manager, allow
+   that source, return to the installer, and tap **Install**. You can turn that
+   permission off again after installation.
+3. Connect to Wi-Fi or mobile data, open **CampusFix**, and enter the email and
+   password for the test account assigned to you.
+
+This release uses a development signing certificate for academic testing.
+If Android cannot update an existing CampusFix installation, the installed
+copy may use a different signing certificate. A clean install clears any local
+drafts when you uninstall the old copy. Reports already saved to Firestore
+remain in the account.
+
+## Test accounts and first walkthrough
+
+Use one test account per role. Ask the team for the email and password for each
+account before testing. Share those credentials privately and sign out before
+switching roles. The assigned technician must be active.
+
+| Account | What to check |
+| --- | --- |
+| Reportante (reporter) | In **Mis incidencias**, create a fictional incident with a title that starts with `TEST -`. Open it and note its incident number. |
+| Administrador (administrator) | In **Gestión**, find that incident by number. Set its category and priority, then assign it to the active test technician. |
+| Técnico (technician) | In **Mi trabajo**, open the same incident, start work, save a progress entry, and record a solution. |
+
+Use fictional information because the APK and the web app share Firebase.
+Changing the incident's status can send email to the accounts involved.
+The APK supports text reports, progress entries, and resolutions. Photo
+attachments are available in the local web version.
+
+The APK's version, minimum Android version, and file hash were checked.
+Installation and the full walkthrough on a physical Android device still need
+to be recorded.
+
+## Project 1 baseline
+
 The Project 2 implementation starts from commit `71092e1`. The team still needs
 to attach the instructor's original feedback and link each observation to its
 implementation and verification. Android uses the same incident repositories,
@@ -37,7 +86,7 @@ each distributed version.
 flutter doctor -v
 flutter pub get --enforce-lockfile
 flutter test
-flutter build apk --release --build-name=1.1.0 --build-number=1
+flutter build apk --release --target lib/main.dart --build-name=1.1.1 --build-number=2
 git rev-parse HEAD
 Get-FileHash build/app/outputs/flutter-apk/app-release.apk -Algorithm SHA256
 ```
