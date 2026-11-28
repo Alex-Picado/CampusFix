@@ -47,4 +47,4 @@ Para esta tabla usamos la transcripción de una de las tres consultas. Algunas s
 
 ## Proyecto 2 · Aplicación Android
 
-Ya generamos la APK de Android `CampusFix-1.1.1-release.apk` para que el profesor pueda probar CampusFix en el teléfono. Todavía no hemos hecho consultas ni sesiones de prueba con otras personas para esta versión (sección 8 del enunciado). La matriz de la web nos sirve para el diagnóstico de la sección 4.
+Ya generamos la APK de Android `CampusFix-1.1.1-release.apk` para que se pueda probar la aplicación en un teléfono. Todavía no hemos hecho consultas ni sesiones de prueba con otras personas para esta versión (sección 8 del enunciado). La matriz de la web nos sirve para el diagnóstico de la sección 4.
