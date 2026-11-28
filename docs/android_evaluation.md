@@ -44,8 +44,8 @@ The APK supports text reports, progress entries, and resolutions. Photo
 attachments are available in the local web version.
 
 The APK's version, minimum Android version, and file hash were checked.
-Installation and the full walkthrough on a physical Android device still need
-to be recorded.
+See the [Android test report](informe_pruebas_android.md) for the results and
+evidence recorded on two physical phones.
 
 ## Project 1 baseline
 
